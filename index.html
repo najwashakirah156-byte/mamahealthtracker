@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e9eee5">
+<title>Mama's Health Tracker</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#f7f6f0;--card:#fffefa;--ink:#303b32;--muted:#7d887d;--sage:#71866d;--sage2:#e8eee4;--line:#e7e8df;--peach:#f4e5d9;--red:#b66d5c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:86px}
+header{padding:24px 20px 18px;background:linear-gradient(135deg,#e9eee5,#f5eee5);border-radius:0 0 26px 26px}
+.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--sage);font-weight:700}
+h1{font-size:27px;margin:7px 0 4px;letter-spacing:-.6px}.sub{color:var(--muted);font-size:13px}
+.wrap{max-width:680px;margin:auto;padding:0 16px}
+.date{margin-top:18px;font-size:13px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
+.stat{background:#fffefaad;border:1px solid #ffffff;border-radius:16px;padding:12px 10px}.stat b{display:block;font-size:20px;margin-top:4px}.stat span{font-size:11px;color:var(--muted)}
+main{padding-top:18px}.section{display:none}.section.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 4px 18px #283b2510}
+h2{font-size:18px;margin:4px 0 12px}h3{font-size:15px;margin:0 0 8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted);font-size:12px}
+.progress{height:8px;background:#edf0e9;border-radius:99px;overflow:hidden;margin:10px 0}.bar{height:100%;background:var(--sage);width:0%;border-radius:99px;transition:.2s}
+.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+input[type=checkbox]{accent-color:var(--sage);width:19px;height:19px;flex-shrink:0}
+.item label{flex:1;line-height:1.35}.item small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+button,.btn{border:0;background:var(--sage);color:white;padding:11px 14px;border-radius:12px;font-weight:650;font-size:13px;cursor:pointer}
+button.secondary{background:var(--sage2);color:var(--ink)}button.ghost{background:transparent;color:var(--sage);border:1px solid var(--line)}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fffefa;color:var(--ink);font:inherit;margin:5px 0 10px}
+label.field{font-size:12px;color:var(--muted);display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fffefaed;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{background:transparent;color:var(--muted);padding:7px 2px;font-size:10px;border-radius:10px}.tabs button.active{background:var(--sage2);color:var(--ink)}.tabs i{display:block;font-style:normal;font-size:18px;margin-bottom:3px}
+.meal{padding:12px 0;border-bottom:1px solid var(--line)}.meal:last-child{border:0}.meal b{font-size:12px;color:var(--sage);display:block;margin-bottom:4px}
+.pill{display:inline-block;background:var(--sage2);padding:5px 9px;border-radius:20px;font-size:11px;color:var(--sage);font-weight:650}
+.log{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.log:last-child{border:0}
+.notice{background:var(--peach);border-radius:13px;padding:12px;font-size:12px;line-height:1.5;color:#705548}
+canvas{width:100%;height:150px}
+@media(min-width:600px){.wrap{padding:0 22px}header{padding-left:max(22px,calc((100% - 636px)/2));padding-right:max(22px,calc((100% - 636px)/2))}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="eyebrow">A little better, every day ♡</div>
+<h1>Mama's Health Tracker</h1><div class="sub">Small habits. Stronger mama.</div>
+<div class="date" id="today"></div>
+<div class="stats">
+<div class="stat"><span>Berat terkini</span><b id="topWeight">64.1 kg</b></div>
+<div class="stat"><span>Habit hari ini</span><b id="topHabits">0/9</b></div>
+<div class="stat"><span>Workout</span><b id="topWorkout">0 min</b></div>
+</div></div></header>
+<main class="wrap">
+<section id="home" class="section active">
+<div class="card">
+<div class="row"><h2>Today's little wins</h2><span class="pill" id="percent">0%</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="muted">Tak perlu perfect. Buat yang termampu, konsisten.</div>
+<div id="habits"></div>
+</div>
+<div class="card"><div class="row"><h2>Today’s focus</h2><span class="pill">Gentle reminder</span></div>
+<p style="margin:0;line-height:1.6;font-size:14px">Protein setiap main meal, air kosong sebagai pilihan utama, dan gerakkan badan walaupun 10 minit.</p></div>
+<div class="notice">Nota: Sasaran kalori bukan pertandingan. Jangan skip meal untuk “tebus” makanan. Jika masih menyusu, hamil, atau ada isu kesihatan, dapatkan sasaran pemakanan yang sesuai daripada clinician/dietitian.</div>
+</section>
+
+<section id="meals" class="section">
+<div class="card"><h2>7-day home meal planner</h2><div class="muted">Menu mudah Malaysia. Tukar ikut bahan yang ada di rumah.</div><div id="mealList"></div></div>
+<div class="card"><h3>Simple portion guide</h3><p style="font-size:13px;line-height:1.6;margin:0">½ pinggan sayur dan buah, ¼ protein (ikan, ayam, telur, tauhu), ¼ nasi atau sumber karbohidrat. Nasi masih boleh makan. Minyak dan kuah pekat dikawal.</p></div>
+</section>
+
+<section id="move" class="section">
+<div class="card"><h2>Movement tracker</h2>
+<label class="field">Jenis aktiviti</label><select id="workType"><option>Indoor cycling</option><option>Walking</option><option>Strength training</option><option>Other</option></select>
+<div class="grid2"><div><label class="field">Tempoh (minit)</label><input id="workMins" type="number" min="1" placeholder="10"></div><div><label class="field">Tarikh</label><input id="workDate" type="date"></div></div>
+<button onclick="addWorkout()">Save workout</button>
+<div id="workLogs" style="margin-top:12px"></div>
+</div>
+<div class="card"><h3>Gentle cycling build-up</h3><div class="muted">Mula perlahan, kayuh pada intensity yang masih membolehkan mama bercakap.</div>
+<div class="meal"><b>Week 1</b>10 minit × 4 hari</div><div class="meal"><b>Week 2</b>15 minit × 4 hari</div><div class="meal"><b>Week 3</b>20 minit × 4 hari</div><div class="meal"><b>Week 4</b>25–30 minit × 4–5 hari</div>
+</div>
+</section>
+
+<section id="progress" class="section">
+<div class="card"><h2>Weight journal</h2><div class="grid2"><div><label class="field">Berat (kg)</label><input id="weightInput" type="number" step=".1" placeholder="64.1"></div><div><label class="field">Tarikh</label><input id="weightDate" type="date"></div></div><button onclick="addWeight()">Save weight</button><div id="weightLogs" style="margin-top:12px"></div></div>
+<div class="card"><h2>Progress notes</h2><label class="field">Waist measurement (cm), optional</label><input id="waistInput" type="number" step=".1" placeholder="Optional"><label class="field">How are you feeling?</label><textarea id="noteInput" rows="3" placeholder="Energy, sleep, cravings, cycle..."></textarea><button onclick="saveNote()">Save note</button><div id="noteLogs"></div></div>
+<div class="card"><h3>Backup & restore</h3><p class="muted">Simpan backup sekali-sekala. Data disimpan pada browser iPhone ini.</p><button class="secondary" onclick="backup()">Download backup</button><label class="field" style="margin-top:12px">Restore backup file</label><input type="file" id="restoreFile" accept="application/json" onchange="restore(event)"></div>
+</section>
+
+<section id="coffee" class="section">
+<div class="card"><h2>Coffee, sugar & oily food</h2><div class="muted">Track tanpa rasa bersalah. Tujuan kita nampak corak, bukan menghukum.</div>
+<label class="field">Coffee hari ini</label><select id="coffeeType"><option value="0">Belum minum</option><option value="1">Americano / kopi O tanpa gula</option><option value="2">Latte susu plain tanpa syrup</option><option value="3">Minuman kopi manis / syrup</option></select>
+<label class="field">Minuman manis selain kopi</label><select id="sweetDrinks"><option value="0">Tiada</option><option value="1">1 minuman</option><option value="2">2 atau lebih</option></select>
+<label class="field">Makanan deep-fried hari ini</label><select id="friedFood"><option value="0">Tiada</option><option value="1">1 portion</option><option value="2">2 atau lebih</option></select>
+<label class="field">Air kosong (gelas)</label><input id="water" type="number" min="0" max="20" placeholder="Contoh: 6">
+<button onclick="saveFoodLog()">Save today's log</button>
+<div id="foodLogs" style="margin-top:12px"></div></div>
+<div class="notice">Kopi tanpa gula masih boleh jadi sebahagian rutin. Perhatikan jumlah caffeine dan elakkan lewat petang jika mengganggu tidur. Kurangkan minuman manis dan makanan bergoreng secara berperingkat.</div>
+</section>
+</main>
+<nav class="tabs">
+<button class="active" data-tab="home"><i>☀️</i>Today</button>
+<button data-tab="meals"><i>🥗</i>Meals</button>
+<button data-tab="move"><i>🚲</i>Move</button>
+<button data-tab="progress"><i>📈</i>Progress</button>
+<button data-tab="coffee"><i>☕</i>Habits</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('en-CA');
+const key='mamasHealthTrackerV1';
+let db=JSON.parse(localStorage.getItem(key)||'{"days":{},"workouts":[],"weights":[{"date":"2026-11-28","kg":64.1}],"notes":[],"food":{}}');
+const save=()=>localStorage.setItem(key,JSON.stringify(db));
+const habits=[['water','Minum air kosong secukupnya','Sasarkan 6–8 gelas sebagai panduan'],['protein','Ada protein dalam setiap main meal','Ikan, ayam, telur, tauhu atau tempe'],['veg','Makan sayur dan buah','Tambah fiber'],['sweet','Tiada minuman manis','Air kosong jadi default'],['fried','Hadkan makanan deep-fried','Pilih sup, bakar atau air fryer'],['coffee','Coffee tanpa syrup','Latte plain atau kopi tanpa gula'],['bike','Indoor cycling / movement','Ikut kemampuan hari ini'],['steps','Berjalan atau bergerak lebih','Gerak sedikit tetap dikira'],['sleep','Jaga waktu tidur','Beri badan masa untuk recover']];
+const day=()=>db.days[today()]||(db.days[today()]={});
+function renderHabits(){let d=day();$('habits').innerHTML=habits.map(([id,n,desc])=>`<div class="item"><input type="checkbox" ${d[id]?'checked':''} onchange="toggleHabit('${id}',this.checked)"><label>${n}<small>${desc}</small></label></div>`).join('');let count=habits.filter(h=>d[h[0]]).length,p=Math.round(count/habits.length*100);$('percent').textContent=p+'%';$('bar').style.width=p+'%';$('topHabits').textContent=count+'/'+habits.length}
+function toggleHabit(id,v){day()[id]=v;save();renderHabits();renderTop()}
+const meals=[
+['Isnin','2 telur rebus + roti wholemeal','Nasi + ikan bakar + sayur','Sup ayam + tauhu + nasi'],
+['Selasa','Oat + susu plain + pisang','Nasi + ayam kunyit kurang minyak + timun','Telur dadar + sup sayur + nasi'],
+['Rabu','2 telur + roti + kopi','Nasi + ikan singgang + ulam','Bihun sup ayam'],
+['Khamis','Oat + yogurt plain + buah','Nasi + ayam halia + brokoli','Ikan bakar + tauhu + sayur'],
+['Jumaat','Sandwich telur','Nasi + ikan kembung bakar + sayur','Sup telur + tauhu + nasi'],
+['Sabtu','Telur + ubi keledek','Nasi + ayam panggang + salad','Tomyam ayam homemade + nasi'],
+['Ahad','Overnight oats + buah','Nasi + ikan masak asam + sayur','Nasi + tauhu telur + sup sawi']];
+function renderMeals(){$('mealList').innerHTML=meals.map(m=>`<div class="meal"><b>${m[0]}</b><div><span class="muted">Breakfast</span> · ${m[1]}</div><div><span class="muted">Lunch</span> · ${m[2]}</div><div><span class="muted">Dinner</span> · ${m[3]}</div></div>`).join('')}
+function addWorkout(){let mins=Number($('workMins').value),date=$('workDate').value||today();if(!mins||mins<1)return alert('Masukkan tempoh workout dulu ya.');db.workouts.unshift({type:$('workType').value,mins,date});save();$('workMins').value='';renderWorkouts();renderTop()}
+function renderWorkouts(){$('workLogs').innerHTML=db.workouts.slice(0,12).map(w=>`<div class="log"><b>${w.type}</b> · ${w.mins} min <span class="muted">· ${w.date}</span></div>`).join('')||'<div class="muted">Belum ada workout direkodkan.</div>'}
+function addWeight(){let kg=Number($('weightInput').value),date=$('weightDate').value||today();if(!kg||kg<20||kg>300)return alert('Masukkan berat yang betul ya.');db.weights.unshift({kg,date});db.weights.sort((a,b)=>b.date.localeCompare(a.date));save();$('weightInput').value='';renderWeights();renderTop()}
+function renderWeights(){$('weightLogs').innerHTML=db.weights.slice(0,15).map(w=>`<div class="log">${w.date} <b style="float:right">${w.kg.toFixed(1)} kg</b></div>`).join('')}
+function saveNote(){let note=$('noteInput').value.trim(),waist=$('waistInput').value;if(!note&&!waist)return;db.notes.unshift({date:today(),note,waist});save();$('noteInput').value='';$('waistInput').value='';renderNotes()}
+function renderNotes(){$('noteLogs').innerHTML=db.notes.slice(0,10).map(n=>`<div class="log"><b>${n.date}</b>${n.waist?` · Waist ${n.waist} cm`:''}<div>${escapeHtml(n.note)}</div></div>`).join('')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveFoodLog(){db.food[today()]={coffee:$('coffeeType').value,sweet:$('sweetDrinks').value,fried:$('friedFood').value,water:$('water').value};save();renderFood()}
+function renderFood(){$('foodLogs').innerHTML=Object.entries(db.food).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10).map(([d,v])=>`<div class="log"><b>${d}</b><div class="muted">Coffee: ${['Belum minum','Americano / kopi O','Latte plain','Kopi manis'][v.coffee]} · Sweet drinks: ${v.sweet} · Fried portions: ${v.fried} · Water: ${v.water||'—'} glasses</div></div>`).join('')||'<div class="muted">Belum ada log.</div>'}
+function renderTop(){let latest=db.weights[0];$('topWeight').textContent=latest?latest.kg.toFixed(1)+' kg':'—';let mins=db.workouts.filter(w=>w.date===today()).reduce((s,w)=>s+w.mins,0);$('topWorkout').textContent=mins+' min'}
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mamas-health-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.days||!x.weights)throw 0;db=x;save();init();alert('Backup restored!')}catch(_){alert('Fail backup tidak sah.')}};r.readAsText(f)}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')}));
+function init(){$('today').textContent=new Date().toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('workDate').value=today();$('weightDate').value=today();renderHabits();renderMeals();renderWorkouts();renderWeights();renderNotes();renderFood();renderTop()}
+init();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
